@@ -38,22 +38,7 @@ def self_scorecard() -> None:
     print(f"[agent] Self-scorecard: {result.grade} ({result.overall_score}/100)")
 
 
-def refresh_changelog() -> None:
-    changelog = REPO_ROOT / "CHANGELOG.md"
-    if not changelog.exists():
-        return
-    today = date.today().isoformat()
-    content = changelog.read_text()
-    if today not in content:
-        content = content.replace(
-            "## [Unreleased]", f"## [Unreleased]\n\n_Last checked: {today}_", 1
-        )
-        changelog.write_text(content)
-    print("[agent] Refreshed CHANGELOG timestamp")
-
-
 if __name__ == "__main__":
     print(f"[agent] Starting nightly agent - {date.today().isoformat()}")
     self_scorecard()
-    refresh_changelog()
     print("[agent] Done.")
