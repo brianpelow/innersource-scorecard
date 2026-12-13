@@ -29,7 +29,7 @@ and quality of internal shared services.
 ## Quick start
 
 ```bash
-pip install innersource-scorecard
+pip install git+https://github.com/brianpelow/innersource-scorecard
 
 innersource-scorecard score brianpelow/repoforge
 innersource-scorecard score brianpelow/repoforge --format json
