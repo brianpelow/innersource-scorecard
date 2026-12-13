@@ -2,8 +2,8 @@
 
 import tempfile
 from pathlib import Path
+
 from scorecard.core.engine import score_repo
-from scorecard.models.result import score_to_grade
 
 
 def test_score_empty_repo() -> None:
@@ -18,7 +18,9 @@ def test_score_empty_repo() -> None:
 def test_score_well_structured_repo() -> None:
     with tempfile.TemporaryDirectory() as tmpdir:
         path = Path(tmpdir)
-        (path / "README.md").write_text("# Test\n\n## Overview\n\nDesc.\n\n## Quick start\n\nRun.\n")
+        (path / "README.md").write_text(
+            "# Test\n\n## Overview\n\nDesc.\n\n## Quick start\n\nRun.\n"
+        )
         (path / "LICENSE").write_text("Apache 2.0")
         (path / "CONTRIBUTING.md").write_text("# Contributing")
         (path / "CHANGELOG.md").write_text("# Changelog\n\n## [0.1.0] - 2026-04-12")

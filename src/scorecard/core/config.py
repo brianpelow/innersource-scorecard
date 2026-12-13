@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+
 from pydantic import BaseModel, Field
 
 
@@ -14,7 +15,7 @@ class ScorecardConfig(BaseModel):
     industry: str = Field("fintech", description="Industry context")
 
     @classmethod
-    def from_env(cls) -> "ScorecardConfig":
+    def from_env(cls) -> ScorecardConfig:
         return cls(
             github_token=os.environ.get("GITHUB_TOKEN", ""),
             anthropic_api_key=os.environ.get("ANTHROPIC_API_KEY", ""),
