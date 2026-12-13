@@ -2,14 +2,14 @@
 
 from __future__ import annotations
 
+from datetime import UTC, datetime
 from pathlib import Path
-from datetime import datetime, timezone
 
+from scorecard.checks.adoption import run_adoption_checks
+from scorecard.checks.contribution import run_contribution_checks
 from scorecard.checks.discoverability import run_discoverability_checks
 from scorecard.checks.documentation import run_documentation_checks
-from scorecard.checks.contribution import run_contribution_checks
-from scorecard.checks.adoption import run_adoption_checks
-from scorecard.models.result import ScorecardResult, DimensionScore, score_to_grade
+from scorecard.models.result import DimensionScore, ScorecardResult, score_to_grade
 
 DIMENSION_WEIGHTS = {
     "discoverability": 0.25,
@@ -19,11 +19,13 @@ DIMENSION_WEIGHTS = {
 }
 
 
-def score_repo(repo_path: Path, repo_name: str, github_stats: dict | None = None) -> ScorecardResult:
+def score_repo(
+    repo_path: Path, repo_name: str, github_stats: dict | None = None
+) -> ScorecardResult:
     """Run all scorecard checks and compute composite score."""
     result = ScorecardResult(
         repo=repo_name,
-        scanned_at=datetime.now(timezone.utc).isoformat(),
+        scanned_at=datetime.now(UTC).isoformat(),
     )
 
     disc_checks = run_discoverability_checks(repo_path)
@@ -39,10 +41,10 @@ def score_repo(repo_path: Path, repo_name: str, github_stats: dict | None = None
     result.adoption = _score_dimension("adoption", adopt_checks, 0.20)
 
     overall = int(
-        result.discoverability.score * 0.25 +
-        result.documentation.score * 0.30 +
-        result.contribution.score * 0.25 +
-        result.adoption.score * 0.20
+        result.discoverability.score * 0.25
+        + result.documentation.score * 0.30
+        + result.contribution.score * 0.25
+        + result.adoption.score * 0.20
     )
     result.overall_score = overall
     result.grade = score_to_grade(overall)

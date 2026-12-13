@@ -7,10 +7,9 @@ from pathlib import Path
 
 import typer
 from rich.console import Console
-from rich.table import Table
 from rich.panel import Panel
+from rich.table import Table
 
-from scorecard.core.config import ScorecardConfig
 from scorecard.core.engine import score_repo
 from scorecard.models.result import score_to_grade
 
@@ -24,7 +23,6 @@ def score(
     output_json: bool = typer.Option(False, "--json", help="Output as JSON"),
 ) -> None:
     """Score a repository against the inner-source health rubric."""
-    config = ScorecardConfig.from_env()
     repo_path = Path(repo) if Path(repo).exists() else Path(".")
     repo_name = repo
 
@@ -34,14 +32,19 @@ def score(
         print(json.dumps(result.model_dump(), indent=2))
         return
 
-    grade_color = {"A": "green", "B": "cyan", "C": "yellow", "D": "orange3", "F": "red"}.get(result.grade, "white")
+    grade_color = {"A": "green", "B": "cyan", "C": "yellow", "D": "orange3", "F": "red"}.get(
+        result.grade, "white"
+    )
 
-    console.print(Panel.fit(
-        f"Grade: [{grade_color}]{result.grade}[/{grade_color}]  Score: [bold]{result.overall_score}/100[/bold]\n"
-        f"Repo: {result.repo}",
-        title="Inner-source scorecard",
-        border_style="blue",
-    ))
+    console.print(
+        Panel.fit(
+            f"Grade: [{grade_color}]{result.grade}[/{grade_color}]  Score: "
+            f"[bold]{result.overall_score}/100[/bold]\n"
+            f"Repo: {result.repo}",
+            title="Inner-source scorecard",
+            border_style="blue",
+        )
+    )
 
     table = Table(border_style="dim", show_header=True)
     table.add_column("Dimension", style="bold")
@@ -51,7 +54,9 @@ def score(
 
     for dim in result.dimensions:
         g = score_to_grade(dim.score)
-        color = {"A": "green", "B": "cyan", "C": "yellow", "D": "orange3", "F": "red"}.get(g, "white")
+        color = {"A": "green", "B": "cyan", "C": "yellow", "D": "orange3", "F": "red"}.get(
+            g, "white"
+        )
         table.add_row(
             dim.name.title(),
             f"{dim.score}",
@@ -88,7 +93,9 @@ def batch(
     for repo_dir in sorted(repos):
         result = score_repo(repo_dir, repo_dir.name)
         g = result.grade
-        color = {"A": "green", "B": "cyan", "C": "yellow", "D": "orange3", "F": "red"}.get(g, "white")
+        color = {"A": "green", "B": "cyan", "C": "yellow", "D": "orange3", "F": "red"}.get(
+            g, "white"
+        )
         table.add_row(repo_dir.name, str(result.overall_score), f"[{color}]{g}[/{color}]")
 
     console.print(table)

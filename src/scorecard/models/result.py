@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from pydantic import BaseModel, Field
-from typing import Optional
 
 
 class CheckResult(BaseModel):
@@ -33,9 +32,15 @@ class ScorecardResult(BaseModel):
     repo: str
     overall_score: int = 0
     grade: str = "F"
-    discoverability: DimensionScore = Field(default_factory=lambda: DimensionScore(name="discoverability"))
-    documentation: DimensionScore = Field(default_factory=lambda: DimensionScore(name="documentation"))
-    contribution: DimensionScore = Field(default_factory=lambda: DimensionScore(name="contribution"))
+    discoverability: DimensionScore = Field(
+        default_factory=lambda: DimensionScore(name="discoverability")
+    )
+    documentation: DimensionScore = Field(
+        default_factory=lambda: DimensionScore(name="documentation")
+    )
+    contribution: DimensionScore = Field(
+        default_factory=lambda: DimensionScore(name="contribution")
+    )
     adoption: DimensionScore = Field(default_factory=lambda: DimensionScore(name="adoption"))
     recommendations: list[str] = Field(default_factory=list)
     scanned_at: str = ""
