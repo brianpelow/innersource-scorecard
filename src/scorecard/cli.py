@@ -3,6 +3,10 @@
 from __future__ import annotations
 
 import json
+import os
+import re
+import subprocess
+import tempfile
 from pathlib import Path
 
 import typer
@@ -19,14 +23,29 @@ console = Console()
 
 @app.command("score")
 def score(
-    repo: str = typer.Argument(..., help="Repo path or name (e.g. brianpelow/repoforge)"),
+    repo: str = typer.Argument(..., help="Local path, or owner/name to clone from GitHub"),
     output_json: bool = typer.Option(False, "--json", help="Output as JSON"),
 ) -> None:
     """Score a repository against the inner-source health rubric."""
-    repo_path = Path(repo) if Path(repo).exists() else Path(".")
-    repo_name = repo
-
-    result = score_repo(repo_path, repo_name)
+    if Path(repo).is_dir():
+        result = score_repo(Path(repo), Path(repo).resolve().name)
+    elif re.fullmatch(r"[A-Za-z0-9][\w.-]*/[\w.-]+", repo):
+        with tempfile.TemporaryDirectory() as tmp:
+            dest = Path(tmp) / "repo"
+            cloned = subprocess.run(
+                ["git", "clone", "-q", "--depth", "1", f"https://github.com/{repo}", str(dest)],
+                capture_output=True,
+                text=True,
+                check=False,
+                env={**os.environ, "GIT_TERMINAL_PROMPT": "0"},
+            )
+            if cloned.returncode != 0:
+                console.print(f"[red]Could not clone {repo}.[/red] Nothing was scored.")
+                raise typer.Exit(1)
+            result = score_repo(dest, repo)
+    else:
+        console.print(f"[red]No such folder: {repo}[/red]")
+        raise typer.Exit(1)
 
     if output_json:
         print(json.dumps(result.model_dump(), indent=2))
@@ -79,7 +98,10 @@ def batch(
 ) -> None:
     """Score all repos in a directory."""
     base = Path(path)
-    repos = [d for d in base.iterdir() if d.is_dir() and not d.name.startswith(".")][:limit]
+    if not base.is_dir():
+        console.print(f"[red]No such folder: {path}[/red]")
+        raise typer.Exit(1)
+    repos = sorted(d for d in base.iterdir() if d.is_dir() and not d.name.startswith("."))[:limit]
 
     if not repos:
         console.print("[yellow]No repositories found.[/yellow]")
@@ -90,7 +112,7 @@ def batch(
     table.add_column("Score", justify="center")
     table.add_column("Grade", justify="center")
 
-    for repo_dir in sorted(repos):
+    for repo_dir in repos:
         result = score_repo(repo_dir, repo_dir.name)
         g = result.grade
         color = {"A": "green", "B": "cyan", "C": "yellow", "D": "orange3", "F": "red"}.get(
