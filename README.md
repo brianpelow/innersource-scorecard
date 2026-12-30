@@ -11,7 +11,7 @@
 `innersource-scorecard` grades any GitHub repository against a
 comprehensive inner-source health rubric covering discoverability,
 documentation quality, contribution friction, and adoption signals.
-It generates a letter grade and AI-powered improvement recommendations.
+It generates a letter grade and a list of fixes, all from fixed rules.
 
 Built for platform engineering teams in regulated financial services
 and manufacturing who want to systematically improve the reusability
@@ -21,10 +21,10 @@ and quality of internal shared services.
 
 | Dimension | Weight | Checks |
 |-----------|--------|--------|
-| Discoverability | 25% | README, description, topics, license |
+| Discoverability | 25% | README, license and metadata files |
 | Documentation | 30% | ADRs, CONTRIBUTING, CHANGELOG, API docs |
 | Contribution friction | 25% | PR templates, CI, issue templates, CODEOWNERS |
-| Adoption signals | 20% | Stars, forks, external contributors, recent activity |
+| Adoption signals | 20% | Recent commits, tests, container support, scheduled workflow, stars when supplied |
 
 ## Quick start
 
@@ -32,9 +32,11 @@ and quality of internal shared services.
 pip install git+https://github.com/brianpelow/innersource-scorecard
 
 innersource-scorecard score brianpelow/repoforge
-innersource-scorecard score brianpelow/repoforge --format json
-innersource-scorecard batch brianpelow --limit 10
+innersource-scorecard score ./my-service --json
+innersource-scorecard batch ./repos --limit 10
 ```
+
+`score` takes a local folder, or `owner/name` to clone a public GitHub repository. If neither works it exits with an error and scores nothing. `batch` takes a local folder that holds repositories.
 
 ## Grades
 

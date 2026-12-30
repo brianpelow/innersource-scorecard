@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import subprocess
+from datetime import date
 from pathlib import Path
 
 from scorecard.models.result import CheckResult
@@ -73,28 +75,23 @@ def run_adoption_checks(repo_path: Path, github_stats: dict | None = None) -> li
 
 
 def _check_recent_activity(repo_path: Path) -> bool:
-    changelog = repo_path / "CHANGELOG.md"
-    if changelog.exists():
-        import re
-
-        content = changelog.read_text(errors="ignore")
-        dates = re.findall(r"\d{4}-\d{2}-\d{2}", content)
-        if dates:
-            from datetime import date
-
-            try:
-                latest = max(date.fromisoformat(d) for d in dates)
-                return (date.today() - latest).days < 180
-            except ValueError:
-                pass
-    return (repo_path / ".git").exists()
+    """True if the last commit is under 180 days old. No git history means not shown."""
+    result = subprocess.run(
+        ["git", "-C", str(repo_path), "log", "-1", "--format=%cs"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if result.returncode != 0 or not result.stdout.strip():
+        return False
+    return (date.today() - date.fromisoformat(result.stdout.strip())).days < 180
 
 
 def _check_nightly_agent(repo_path: Path) -> bool:
     workflows = repo_path / ".github" / "workflows"
     if not workflows.exists():
         return False
-    for wf in workflows.glob("*.yml"):
+    for wf in workflows.glob("*.y*ml"):
         content = wf.read_text(errors="ignore")
         if "cron" in content and ("nightly" in content.lower() or "agent" in content.lower()):
             return True
