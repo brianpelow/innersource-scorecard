@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-12-30T08:55:22.483572+00:00",
-  "date": "2026-12-30",
+  "generated_at": "2026-12-31T08:53:29.160239+00:00",
+  "date": "2026-12-31",
   "repo": "innersource-scorecard",
-  "overall_score": 76,
+  "overall_score": 82,
   "grade": "B",
   "dimensions": {
     "discoverability": {
@@ -21,8 +21,8 @@
       "total": 6
     },
     "adoption": {
-      "score": 45,
-      "passed": 2,
+      "score": 72,
+      "passed": 3,
       "total": 5
     }
   },
@@ -30,7 +30,7 @@
     "[Documentation] Add examples/ or docs/examples/ directory",
     "[Contribution] Add .github/pull_request_template.md",
     "[Contribution] Add .github/ISSUE_TEMPLATE/ directory",
-    "[Adoption] No recent commits detected",
-    "[Adoption] Add Dockerfile or docker-compose.yml for easy local setup"
+    "[Adoption] Add Dockerfile or docker-compose.yml for easy local setup",
+    "[Adoption] No stars yet"
   ]
 }
